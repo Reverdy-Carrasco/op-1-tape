@@ -1,5 +1,5 @@
 {"changes": [
-  {"version": 9, "date": "2026-12-28", "items": ["Export: in MTP, OP-1 tapes show their tracks as the first OP-1's own .aif files, clips included.", "Fix: reading a track back right after its import could change its clips."]},
+  {"version": 9, "date": "2026-12-28", "items": ["Export: in MTP, OP-1 tapes show their tracks as .aif files in the original OP-1's format, clips included.", "Fix: reading a track back right after its import could change its clips."]},
   {"version": 8, "date": "2026-12-28", "items": ["Tape screen: the speed needle is blue and in the middle, the time is on its left, the set speed above the white encoder.", "The loop is green: a smaller sign, its two ends and its line."]},
-  {"version": 5, "date": "2026-12-28", "items": ["Import the tapes of the first OP-1, with their clips.", "A fifth tape type, OP-1: takes in mono and 16 bits, and its own tape screen."]}
+  {"version": 5, "date": "2026-12-28", "items": ["Import the tapes of the original OP-1, with their clips.", "A fifth tape type, OP-1: takes in mono and 16 bits, and its own tape screen."]}
 ]}
