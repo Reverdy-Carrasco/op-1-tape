@@ -22,7 +22,7 @@ You can also copy the files into the folder of an empty tape.
 - The sound is not changed, and the clips are where you cut them.
 - A tape holds six minutes. What goes past is left out.
 - An empty tape takes the type OP-1. A tape that already has clips keeps its type.
-- While MTP is open, a track may still show as `.aif`. It is a `.wav` at the next connection.
+- Into a tape of another type, the track shows as `.aif` until you close MTP, then as `.wav`.
 
 ## Export a tape
 
@@ -75,7 +75,7 @@ Checked in the [op1emu](https://github.com/atticusmas/op1emu) emulator, with bas
 - playing, recording and a new tape;
 - 16 and 32 bit WAV files still import as stock, and files that are not a track are refused;
 - the pack removed: the tape opens as a studio tape;
-- 13 other packs running at the same time (version 5; only 8 tracks was run again with version 9).
+- 16 other packs running at the same time, 8 tracks, tape recall, tape automation, tape operations, tape tricks, out-in, vtape and others.
 
 Not checked: tapes from other sources than the unit's own files, loading an exported tape on a first OP-1, and how many clips it takes.
 
