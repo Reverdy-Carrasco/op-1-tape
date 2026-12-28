@@ -1,6 +1,6 @@
 # op-1 tape
 
-An [open-field](https://github.com/LaP0573/open-field) pack for the OP-1 Field (OS 1.7.3): bring the tapes of the first OP-1 to the Field, clips included, and record on a tape type of their own.
+An [open-field](https://github.com/LaP0573/open-field) pack for the OP-1 Field (OS 1.7.3): bring the tapes of the first OP-1 to the Field, clips included, record on a tape type of their own, and copy them out in the first OP-1's format.
 
 | In the tape list | On the tape screen |
 |---|---|
@@ -23,6 +23,17 @@ You can also copy the files into the folder of an empty tape.
 - A tape holds six minutes. What goes past is left out.
 - An empty tape takes the type OP-1. A tape that already has clips keeps its type.
 - While MTP is open, a track may still show as `.aif`. It is a `.wav` at the next connection.
+
+## Export a tape
+
+In MTP, a tape of the type OP-1 shows `track_1.aif` to `track_4.aif` in place of the `.wav` files. Copy them to the computer.
+
+- They are in the first OP-1's format: mono, 16 bits, clips included. About 32 MB a track, against 127 MB for a full `.wav`.
+- They are made from the tape as it is when you copy them: new takes, splits and moved clips are in. A copy made earlier does not change.
+- Sound outside the clips is not kept.
+- The other tape types keep their `.wav` files.
+
+**Not tried on a first OP-1:** the files match those of a real tape, but none has been loaded back on that machine. Keep your original files.
 
 ## The tape type
 
@@ -54,24 +65,27 @@ Without the pack, an OP-1 tape opens as a studio tape: nothing is lost.
 
 ## State
 
-**Version 8, 28 December 2026.** Tried on a real OP-1 Field. Versions 2 to 8 change the drawings and the texts; import and sound are those of version 1.
+**Version 9, 28 December 2026.** Tried on a real OP-1 Field. Version 9 adds the export. It also corrects a fault: reading a track back in the same MTP session as its import could replace its clips by those of the last track imported.
 
 Checked in the [op1emu](https://github.com/atticusmas/op1emu) emulator, with base 88 and a real tape of 105 clips:
 
-- every sample and every clip is the same after the import (this code has not changed since version 5);
+- every sample and every clip is the same after the import (version 5);
+- the same tape exported after a restart: same sizes and heads, the same 105 clips in the order of the tape, the same sound inside them;
+- a take recorded on the Field, exported and imported again;
 - playing, recording and a new tape;
 - 16 and 32 bit WAV files still import as stock, and files that are not a track are refused;
 - the pack removed: the tape opens as a studio tape;
-- 13 other packs running at the same time (version 5; not run again since).
+- 13 other packs running at the same time (version 5; only 8 tracks was run again with version 9).
 
-Not checked: tapes from other sources than the unit's own files, and moving a tape back to the first OP-1.
+Not checked: tapes from other sources than the unit's own files, loading an exported tape on a first OP-1, and how many clips it takes.
 
 ## How it works
 
 - The files are AIFF, mono, 16 bits, 44.1 kHz. The pack hands the unit a WAV head in place of the AIFF one as the file comes in, and reads the cuts from the `regn` chunk at its end.
+- For the export, the unit's own track file gets a size and a read of ours: the AIFF is made while it is read, and nothing is stored.
 - In the tape's own document the type stays 0 (studio), with one more key, `op1f_op1_tape`. This is why the tape is safe without the pack.
 - The drawings are made on the unit from its own pictures. The pack holds only where the parts go.
-- [`profile.json`](examples/op-1-tape/profile.json) lists the 19 places of the firmware that change, and what each one does.
+- [`profile.json`](examples/op-1-tape/profile.json) lists the 20 places of the firmware that change, and what each one does.
 
 ## Build
 

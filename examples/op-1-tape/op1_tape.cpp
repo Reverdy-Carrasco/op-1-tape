@@ -3,6 +3,8 @@
 //   import   In the disk mode a tape's folder takes track_1.aif to track_4.aif, as the first OP-1 gives them. The file is
 //            read as it comes in: a WAV head of ours goes to the unit's own reader in place of the AIFF one, the sound
 //            behind it as it is, and the cuts at the file's end (`regn`) become the track's clips.
+//   export   A tape of our type shows its tracks as track_1.aif to track_4.aif, made while they are read: mono, 16 bits,
+//            the cuts behind the sound, as the first OP-1 writes them.
 //   type     A fifth tape type, "op-1": takes go to the tape in mono and 16 bits. In the tape's own document its
 //            type stays 0, a studio tape, with a member of ours beside it: without this pack it is a studio tape.
 //
@@ -56,6 +58,7 @@ void* op1_tape_find(void*, const char*) OP1F_NAMED("op1_tape_find");
 int op1_tape_open(void*, u32, u32) OP1F_NAMED("op1_tape_open");
 int op1_tape_write(void*, const u8*, u32) OP1F_NAMED("op1_tape_write");
 int op1_tape_close(void*) OP1F_NAMED("op1_tape_close");
+void op1_tape_name_of(char*, void*, const char*, int) OP1F_NAMED("op1_tape_name_of");
 void op1_tape_frame(const Op1fFrame*) OP1F_NAMED("op1_tape_frame");
 const char* op1_tape_pick(const char*) OP1F_NAMED("op1_tape_pick");
 void op1_tape_sign(void*, int*) OP1F_NAMED("op1_tape_sign");
@@ -206,6 +209,7 @@ extern "C" void op1_tape_stage(void* object, int* left, int* right) {
 enum { WAITING, PLAIN, SOUND, TAIL };                   // the head, a file that is not ours, the sound, what is behind it
 static struct {
     void* owner;
+    u32 stock_step;                                     // the unit's own step behind an import, while ours stands there
     u32 step, held;                                     // the head's bytes held in `head`
     u32 left;                                           // bytes of the sound still to come
     u32 swap, odd;                                      // the sound is big-endian; a byte waits for its other half
@@ -227,6 +231,7 @@ static u32 be(const u8* p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2
 static bool tag(const u8* p, const char* t) { return p[0] == (u8)t[0] && p[1] == (u8)t[1] && p[2] == (u8)t[2] && p[3] == (u8)t[3]; }
 static void le(u8* p, u32 v) { p[0] = (u8)v; p[1] = (u8)(v >> 8); p[2] = (u8)(v >> 16); p[3] = (u8)(v >> 24); }
 
+static void as_aiff(void* o);
 extern "C" void* op1_tape_find(void* folder, const char* name) {
     void* found = STOCK_FIND(folder, name);
     if (found || !name) return found;
@@ -238,7 +243,9 @@ extern "C" void* op1_tape_find(void* folder, const char* name) {
     if ((e[0] | 0x20) != 'a' || (e[1] | 0x20) != 'i' || (e[2] | 0x20) != 'f') return 0;
     if (e[3] && (((e[3] | 0x20) != 'f' && (e[3] | 0x20) != 'c') || e[4])) return 0;
     wav[6] = name[6];
-    return STOCK_FIND(folder, wav);
+    found = STOCK_FIND(folder, wav);
+    if (found) as_aiff(found);
+    return found;
 }
 
 static void sort_cuts() {
@@ -416,11 +423,136 @@ static int take(void* o, const u8* data, u32 bytes) {
     return 0;
 }
 
+// ---- the export
+//
+// A track shown as an AIFF is the unit's own track object with a table of functions of ours: its size and its read are
+// ours, the rest is stock's. The read takes the unit's WAV from stock's read (32 bits, both sides) and gives the first
+// OP-1's file: a head of 112 bytes, 15,892,480 samples (what the Field does not have is silence), the cuts.
+
+enum { AIFF_HEAD = 112, AIFF_FRAMES = 15892480, AIFF_SOUND = AIFF_FRAMES * 2, WAV_HEAD = 44, FRAMES = 256 };
+#define TRACK_TABLE 0x8490fb2cu                         // the track object's functions: 3 the read, 9 the size
+#define STOCK_READ FN(int (*)(void*, u8*, u32), 0x8fcae658u)
+static u32 table[2 + 12];
+static struct {
+    void* owner;
+    u32 at, cuts, ended;                                // the place in the file; stock has no more
+    u32 held, used;                                     // samples made and not given yet
+    int raw[2 * FRAMES];
+    u16 made[FRAMES];
+    int from[MOST_CUTS], to[MOST_CUTS];
+} out;
+
+static u32 cuts_of(int tape, int track, int* from, int* to) {
+    char path[20];
+    Json doc;
+    u32 cuts = 0;
+    if ((u32)tape >= 8u) return 0;
+    path_of(path, tape);
+    JSON_MAKE(&doc, 0);
+    if (JSON_FILE(path, &doc) && JSON_HAS(&doc, "clips")) {
+        const void* clips = JSON_GET(&doc, "clips");
+        u32 n = JSON_SIZE(clips);
+        for (u32 i = 0; i < n && cuts < (u32)MOST_CUTS; ++i) {
+            const void* c = JSON_ITEM(clips, i);
+            if (JSON_INT(JSON_GET(c, "ch")) != track) continue;
+            if (from) { from[cuts] = JSON_INT(JSON_GET(c, "start")); to[cuts] = JSON_INT(JSON_GET(c, "stop")); }
+            ++cuts;
+        }
+    }
+    JSON_END(&doc);
+    return cuts;
+}
+static u32 aiff_size(u32 cuts) { return (u32)AIFF_HEAD + (u32)AIFF_SOUND + 12u + 88u * cuts; }
+static unsigned long long size_of(void* o) {            // asked again for every piece while a track is read
+    return aiff_size(o == out.owner ? out.cuts : cuts_of((int)W(o, 0x80), (int)W(o, 0x7c), 0, 0));
+}
+
+static void give(void* o) {                             // a track opened to be read
+    if (W(o, 0) != (u32)&table[2]) return;
+    out.owner = o;
+    out.at = out.ended = out.held = out.used = 0;
+    out.cuts = cuts_of((int)W(o, 0x80), (int)W(o, 0x7c), out.from, out.to);
+    u8 head[WAV_HEAD];
+    if (STOCK_READ(o, head, WAV_HEAD) != (int)WAV_HEAD) out.ended = 1;
+}
+static u8 byte_of(u32 v, u32 at) { return (u8)(v >> (24u - 8u * at)); }
+static u8 head_byte(u32 at) {
+    static const u8 HEAD_OF[AIFF_HEAD] = {
+        'F','O','R','M', 0,0,0,0, 'A','I','F','C', 'F','V','E','R', 0,0,0,4, 0xa2,0x80,0x51,0x40,
+        'C','O','M','M', 0,0,0,64, 0,1, 0,0xf2,0x80,0, 0,16, 0x40,0x0e,0xac,0x44,0,0,0,0,0,0, 's','o','w','t',
+        41, 'S','i','g','n','e','d',' ','i','n','t','e','g','e','r',' ','(','l','i','t','t','l','e','-','e','n','d','i','a','n',')',
+        ' ','l','i','n','e','a','r',' ','P','C','M', 'S','S','N','D', 0x01,0xe5,0x00,0x08, 0,0,0,0, 0,0,0,0 };
+    return at - 4u < 4u ? byte_of(aiff_size(out.cuts) - 8u, at - 4u) : HEAD_OF[at];
+}
+static u8 tail_byte(u32 at) {                           // `regn`, its size, the count, then 88 bytes a cut: all 0 but two
+    static const u8 REGN[4] = { 'r','e','g','n' };
+    if (at < 4u) return REGN[at];
+    if (at < 8u) return byte_of(4u + 88u * out.cuts, at - 4u);
+    if (at < 12u) return byte_of(out.cuts, at - 8u);
+    at -= 12u;
+    u32 cut = 0;
+    while (at >= 88u) { at -= 88u; ++cut; }
+    if (cut >= out.cuts) return 0;
+    if (at - 20u < 4u) return byte_of((u32)out.from[cut], at - 20u);
+    if (at - 28u < 4u) return byte_of((u32)out.to[cut], at - 28u);
+    return 0;
+}
+static bool more_sound(void* o) {
+    int got = out.ended ? 0 : STOCK_READ(o, (u8*)out.raw, sizeof(out.raw));
+    if (got < 0) return false;
+    u32 n = (u32)got >> 3;
+    if (n < (u32)FRAMES) out.ended = 1;
+    for (u32 i = 0; i < (u32)FRAMES; ++i) {
+        int m = i < n ? (out.raw[2u * i] >> 1) + (out.raw[2u * i + 1u] >> 1) : 0;
+        out.made[i] = m > 0x7fff7fff ? 0x7fffu : (u16)(((u32)m + 0x8000u) >> 16);
+    }
+    out.held = FRAMES;
+    out.used = 0;
+    return true;
+}
+static int read_aiff(void* o, u8* to, u32 bytes) {
+    if (o != out.owner) return -1;
+    const u32 behind = (u32)AIFF_HEAD + (u32)AIFF_SOUND, end = aiff_size(out.cuts);
+    u32 done = 0;
+    while (done < bytes && out.at < end) {
+        if (out.at < (u32)AIFF_HEAD) to[done] = head_byte(out.at);
+        else if (out.at >= behind) to[done] = tail_byte(out.at - behind);
+        else {
+            if (out.used == out.held && !more_sound(o)) return done ? (int)done : -1;
+            u16 v = out.made[out.used];
+            if (out.at & 1u) { to[done] = (u8)(v >> 8); ++out.used; }    // the head's length is even
+            else to[done] = (u8)v;
+        }
+        ++done;
+        ++out.at;
+    }
+    return (int)done;
+}
+static void as_aiff(void* o) {
+    if (W(o, 0) != TRACK_TABLE) return;                 // not the unit's own track object
+    for (u32 i = 0; i < 14u; ++i) ((volatile u32*)table)[i] = W(TRACK_TABLE - 8u, 4u * i);
+    table[2 + 3] = (u32)(void*)read_aiff;
+    table[2 + 9] = (u32)(void*)size_of;
+    W(o, 0) = (u32)&table[2];
+}
+// In a tape's folder of the disk mode: a track's name. The folder's behaviour names the tape.
+extern "C" void op1_tape_name_of(char* name, void* folder, const char*, int track) {
+    static const char T[] = "track_1.wav";
+    for (u32 i = 0; i < sizeof(T); ++i) name[i] = T[i];
+    name[6] = (char)('0' + track);
+    void* behaviour = folder ? (void*)W(folder, 0x24) : 0;
+    if (track > 4 || !behaviour) return;
+    int place = FN(int (*)(void*), 0x8fcbaebcu)(behaviour);
+    if ((u32)place < 8u && op1_tape_place_type(place) == (int)OP1_TYPE) { name[8] = 'a'; name[9] = 'i'; name[10] = 'f'; }
+}
+
 extern "C" int op1_tape_open(void* o, u32 a, u32 b) {
     in.owner = o;
     in.step = WAITING;
-    in.held = in.left = in.swap = in.odd = in.got = in.size = in.skip = in.in_cuts = in.cuts = 0;
-    return STOCK_OPEN(o, a, b);
+    in.held = in.left = in.swap = in.odd = in.got = in.size = in.skip = in.in_cuts = in.cuts = in.stock_step = 0;
+    int r = STOCK_OPEN(o, a, b);
+    if (r && a == 0u) give(o);
+    return r;
 }
 extern "C" int op1_tape_write(void* o, const u8* data, u32 bytes) {
     if (o != in.owner || in.step == (u32)PLAIN) return STOCK_WRITE(o, data, bytes);
@@ -445,14 +577,20 @@ extern "C" int op1_tape_write(void* o, const u8* data, u32 bytes) {
     le(wav + 40, in.left);
     in.step = SOUND;
     if (STOCK_WRITE(o, wav, 44) < 0) return -1;
-    if (W(o, 0x8c)) W(o, 0x8c) = (u32)(void*)landed;
+    if (W(o, 0x8c)) { in.stock_step = W(o, 0x8c); W(o, 0x8c) = (u32)(void*)landed; }
     if (take(o, in.head + at, in.held - at) < 0) return -1;
     return take(o, data + used, bytes - used) < 0 ? -1 : (int)bytes;
 }
 extern "C" int op1_tape_close(void* o) {
     if (o == in.owner && in.step == (u32)WAITING && in.held) STOCK_WRITE(o, in.head, in.held);
     int r = STOCK_CLOSE(o);
+    if (o == in.owner && in.stock_step) {               // the import is over: a later close of this object is not one
+        W(o, 0x8c) = in.stock_step;
+        W(o, 0x28) = 0xffffffffu;                       // the frames to come: as before the import
+        in.stock_step = 0;
+    }
     if (o == in.owner) in.owner = 0;
+    if (o == out.owner) out.owner = 0;
     return r;
 }
 

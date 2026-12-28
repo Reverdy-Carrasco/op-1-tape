@@ -9,7 +9,7 @@
 .global op1f_art_op_1_tape
 .type op1f_art_op_1_tape, STT_OBJECT
 op1f_art_op_1_tape:
-    .long 0x31545241, 2, 9716, 8
+    .long 0x31545241, 2, 9716, 9
     .ascii "op-1 tape"
     .fill 7, 1, 0
 .global op1f_art_op_1_tape_path

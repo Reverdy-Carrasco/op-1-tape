@@ -1,7 +1,7 @@
 {
-  "about": "Tapes of the first OP-1 on the OP-1 Field: track_1.aif to track_4.aif dropped into a tape's folder in the disk mode come in with their cuts, and a fifth tape type, op-1, records in mono and 16 bits.",
+  "about": "Tapes of the first OP-1 on the OP-1 Field: track_1.aif to track_4.aif dropped into a tape's folder in the disk mode come in with their cuts, and a fifth tape type, op-1, records in mono and 16 bits and shows its tracks as the same files.",
   "name": "op-1 tape",
-  "version": 8,
+  "version": 9,
   "interface": 1,
   "build": "build_op1_tape",
   "sources": [

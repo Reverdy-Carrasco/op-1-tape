@@ -5,7 +5,7 @@
  "firmware_version": "1.7.3+0",
  "cpu": "bf703",
  "about": [
-  "The nineteen places where the pack `op-1 tape` changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file."
+  "The twenty places where the pack `op-1 tape` changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file."
  ],
  "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
  "stock_bytes": 2079016,
@@ -81,6 +81,13 @@
    "sum": "0x9a8a5a8f",
    "group": "op-1 tape",
    "name": "In the tape screen: the call that draws the loop's two ends and the line between them."
+  },
+  {
+   "address": "0x8fcaf71c",
+   "length": 8,
+   "sum": "0x43508940",
+   "group": "op-1 tape",
+   "name": "In the maker of a tape's folder of the disk mode: the call that writes a track file's name."
   },
   {
    "address": "0x8491a280",
@@ -218,6 +225,12 @@
      "form": "call",
      "target": "op1_tape_marks_here",
      "does": "On our picture: the same marks in green."
+    },
+    {
+     "address": "0x8fcaf71c",
+     "form": "call",
+     "target": "op1_tape_name_here",
+     "does": "For a tape of our type: track_1.aif to track_4.aif."
     },
     {
      "address": "0x8491a280",

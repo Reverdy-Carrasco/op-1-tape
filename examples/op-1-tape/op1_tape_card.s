@@ -16,7 +16,7 @@ op1f_card_op_1_tape_level:
 .global op1f_card_op_1_tape
 .type op1f_card_op_1_tape, STT_OBJECT
 op1f_card_op_1_tape:
-    .long 0x44524143, 44, 1, 8
+    .long 0x44524143, 44, 1, 9
     .ascii "op-1 tape"
     .fill 7, 1, 0
     .long op1_tape_frame

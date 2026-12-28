@@ -68,6 +68,15 @@ op1_tape_marks_here:
     JUMP (P1);
 .size op1_tape_marks_here, .-op1_tape_marks_here
 
+.global op1_tape_name_here                       /* the maker of a tape's folder: the name's room in R0, the folder at FP + 8 */
+.type op1_tape_name_here, STT_FUNC
+op1_tape_name_here:
+    R1 = [FP + 8];
+    P1.H = op1_tape_name_of;
+    P1.L = op1_tape_name_of;
+    JUMP (P1);
+.size op1_tape_name_here, .-op1_tape_name_here
+
 .section .rodata
 .balign 4
 op1_tape_name:

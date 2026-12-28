@@ -1,6 +1,6 @@
 # op-1 tape
 
-Bring the tapes of your first OP-1 to the Field, clips included.
+Bring the tapes of your first OP-1 to the Field, clips included, and copy them out in the same format.
 
 ![The tape screen of an OP-1 tape](docs/images/tape.png)
 
@@ -13,6 +13,13 @@ A tape of the first OP-1 is four files: `track_1.aif` to `track_4.aif`. Put them
 3. Eject, then load the tape from the list: `shift` + `tape`.
 
 You can also copy the four files into the folder of an empty tape.
+
+## Export a tape
+
+1. `shift` + `COM` then `T4`: MTP.
+2. Copy the tape's folder to the computer.
+
+A tape of the type OP-1 gives `track_1.aif` to `track_4.aif`, with the clips as they are now. Copy again after a change. Not tried on a first OP-1.
 
 ## Record on a new one
 
