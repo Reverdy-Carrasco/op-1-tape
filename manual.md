@@ -1,0 +1,38 @@
+# op-1 tape
+
+Bring the tapes of your first OP-1 to the Field, clips included.
+
+![The tape screen of an OP-1 tape](docs/images/tape.png)
+
+## Import a tape
+
+A tape of the first OP-1 is four files: `track_1.aif` to `track_4.aif`. Put them in a folder with the name you want.
+
+1. `shift` + `COM` then `T4`: MTP.
+2. On the computer, copy the folder into `tapes`.
+3. Eject, then load the tape from the list: `shift` + `tape`.
+
+You can also copy the four files into the folder of an empty tape.
+
+## Record on a new one
+
+`shift` + `tape`, turn `blue` down to OP-1, then `T3`
+
+![The tape list on the type OP-1](docs/images/list.png)
+
+Takes are mono and 16 bits, with no added colour.
+
+## The tape screen
+
+![Recording: the small reels turn red](docs/images/recording.png)
+
+- Left of the time: how fast the tape runs.
+- Right of the time: the speed you set.
+- On the small screen: play, record, wind and loop.
+
+## Good to know
+
+- Keep a copy of your original files.
+- A tape holds six minutes. What goes past is left out.
+- A tape that already has clips keeps its type when you import.
+- Without the pack, an OP-1 tape opens as a studio tape.

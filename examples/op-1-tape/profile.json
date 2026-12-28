@@ -1,0 +1,266 @@
+{
+ "schema": 2,
+ "id": "op1f-1.7.3-op-1-tape",
+ "device": "OP-1 Field",
+ "firmware_version": "1.7.3+0",
+ "cpu": "bf703",
+ "about": [
+  "The eighteen places where the pack `op-1 tape` changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file."
+ ],
+ "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
+ "stock_bytes": 2079016,
+ "module_base": "0x8d2e4234",
+ "reserved_bytes": 2097152,
+ "patches": [
+  {
+   "address": "0x8d4f2bc8",
+   "length": 8,
+   "sum": "0xf08defa7",
+   "group": "op-1 tape",
+   "name": "The type of the loaded tape."
+  },
+  {
+   "address": "0x8d4f2bf0",
+   "length": 8,
+   "sum": "0xedd2ecc5",
+   "group": "op-1 tape",
+   "name": "The type of the tape at a place."
+  },
+  {
+   "address": "0x8d4fb720",
+   "length": 8,
+   "sum": "0xaf308565",
+   "group": "op-1 tape",
+   "name": "The maker of an empty tape's files."
+  },
+  {
+   "address": "0x8fc86620",
+   "length": 8,
+   "sum": "0x59072326",
+   "group": "op-1 tape",
+   "name": "In the tape list: which drawing of a tape shows."
+  },
+  {
+   "address": "0x8f0053a0",
+   "length": 8,
+   "sum": "0x5d1ff89f",
+   "group": "op-1 tape",
+   "name": "The tape type's colour, on the bus on its way to the tape."
+  },
+  {
+   "address": "0x8c0d7728",
+   "length": 8,
+   "sum": "0xfcf9ddf6",
+   "group": "op-1 tape",
+   "name": "In the tape list's type knob: the load of its upper end."
+  },
+  {
+   "address": "0x8fc86b8e",
+   "length": 8,
+   "sum": "0x09e6d34e",
+   "group": "op-1 tape",
+   "name": "In the tape list's drawing: the step of the bar beside the types."
+  },
+  {
+   "address": "0x8fc8139c",
+   "length": 8,
+   "sum": "0x102d6b34",
+   "group": "op-1 tape",
+   "name": "In the tape screen: the call that puts the play, record and loop signs at their place."
+  },
+  {
+   "address": "0x8fc81466",
+   "length": 8,
+   "sum": "0x102d6b34",
+   "group": "op-1 tape",
+   "name": "In the tape screen: the call that puts the fast forward sign at its place."
+  },
+  {
+   "address": "0x8491a280",
+   "length": 4,
+   "sum": "0x801f6550",
+   "group": "op-1 tape",
+   "name": "A word in the table of a tape folder of the disk mode: a file by its name."
+  },
+  {
+   "address": "0x8490fb34",
+   "length": 4,
+   "sum": "0xa6426394",
+   "group": "op-1 tape",
+   "name": "A word in the table of a track file of the disk mode: open."
+  },
+  {
+   "address": "0x8490fb3c",
+   "length": 4,
+   "sum": "0x93105feb",
+   "group": "op-1 tape",
+   "name": "A word in the table of a track file of the disk mode: write."
+  },
+  {
+   "address": "0x8490fb40",
+   "length": 4,
+   "sum": "0xa3130d85",
+   "group": "op-1 tape",
+   "name": "A word in the table of a track file of the disk mode: close."
+  },
+  {
+   "address": "0x848da22c",
+   "length": 4,
+   "sum": "0x3807b665",
+   "group": "op-1 tape",
+   "name": "The tape screen's table by type: the entry behind the last type."
+  },
+  {
+   "address": "0x848da6c4",
+   "length": 4,
+   "sum": "0xd36be3e6",
+   "group": "op-1 tape",
+   "name": "The tape list's names by type: the entry behind the last type."
+  },
+  {
+   "address": "0x848da6ac",
+   "length": 4,
+   "sum": "0xbfe6d98d",
+   "group": "op-1 tape",
+   "name": "The tape list's machines by type: the entry behind the last type."
+  },
+  {
+   "address": "0x848da684",
+   "length": 4,
+   "sum": "0xfec657fd",
+   "group": "op-1 tape",
+   "name": "The tape list's qualities by type: the entry behind the last type."
+  },
+  {
+   "address": "0x848d4848",
+   "length": 4,
+   "sum": "0x156dde66",
+   "group": "op-1 tape",
+   "name": "The tempo screen's tape speeds by type: the entry behind the last type."
+  }
+ ],
+ "image": [],
+ "tables": [
+  {
+   "file": "examples/op-1-tape/op1_tape_table.s",
+   "part": "op-1 tape",
+   "symbol": "op1f_boot_table",
+   "entries": [
+    {
+     "address": "0x8d4f2bc8",
+     "form": "jump",
+     "target": "op1_tape_type",
+     "does": "Answers 4 for a tape of ours, or the document's own type."
+    },
+    {
+     "address": "0x8d4f2bf0",
+     "form": "jump",
+     "target": "op1_tape_place_type",
+     "does": "The same for any place of the tape list."
+    },
+    {
+     "address": "0x8d4fb720",
+     "form": "jump",
+     "target": "op1_tape_format",
+     "does": "Makes a tape of our type as a studio tape with our member beside its type.",
+     "room": "op1_tape_format_room",
+     "copies": 8
+    },
+    {
+     "address": "0x8fc86620",
+     "form": "jump",
+     "target": "op1_tape_media",
+     "does": "Shows the OP-1 for our type.",
+     "room": "op1_tape_media_room",
+     "copies": 8
+    },
+    {
+     "address": "0x8f0053a0",
+     "form": "jump",
+     "target": "op1_tape_stage",
+     "does": "For a tape of our type: mono and 16 bits.",
+     "room": "op1_tape_stage_room",
+     "copies": 8
+    },
+    {
+     "address": "0x8c0d7728",
+     "form": "jump",
+     "target": "op1_tape_knob",
+     "does": "Loads an end one type further."
+    },
+    {
+     "address": "0x8fc86b8e",
+     "form": "jump",
+     "target": "op1_tape_bar",
+     "does": "A shorter step, so that the bar holds five types."
+    },
+    {
+     "address": "0x8fc8139c",
+     "form": "call",
+     "target": "op1_tape_sign",
+     "does": "On our picture: at half their size."
+    },
+    {
+     "address": "0x8fc81466",
+     "form": "call",
+     "target": "op1_tape_sign",
+     "does": "On our picture: at half its size."
+    },
+    {
+     "address": "0x8491a280",
+     "form": "word",
+     "target": "op1_tape_find",
+     "does": "Takes track_1.aif to track_4.aif too."
+    },
+    {
+     "address": "0x8490fb34",
+     "form": "word",
+     "target": "op1_tape_open",
+     "does": "Clears what is kept of an import, then opens."
+    },
+    {
+     "address": "0x8490fb3c",
+     "form": "word",
+     "target": "op1_tape_write",
+     "does": "Turns an AIFF of the first OP-1 into what the unit reads."
+    },
+    {
+     "address": "0x8490fb40",
+     "form": "word",
+     "target": "op1_tape_close",
+     "does": "Hands on what was held, then closes."
+    },
+    {
+     "address": "0x848da22c",
+     "form": "word",
+     "target": "op1_tape_screen",
+     "does": "The 4-track screen."
+    },
+    {
+     "address": "0x848da6c4",
+     "form": "word",
+     "target": "op1_tape_title",
+     "does": "The name of our type."
+    },
+    {
+     "address": "0x848da6ac",
+     "form": "word",
+     "target": "op1_tape_device",
+     "does": "A reel."
+    },
+    {
+     "address": "0x848da684",
+     "form": "word",
+     "target": "op1_tape_quality",
+     "does": "Original."
+    },
+    {
+     "address": "0x848d4848",
+     "form": "word",
+     "target": "op1_tape_inches",
+     "does": "The 4-track's speed."
+    }
+   ]
+  }
+ ]
+}

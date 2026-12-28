@@ -1,0 +1,37 @@
+{
+  "about": "Tapes of the first OP-1 on the OP-1 Field: track_1.aif to track_4.aif dropped into a tape's folder in the disk mode come in with their cuts, and a fifth tape type, op-1, records in mono and 16 bits.",
+  "name": "op-1 tape",
+  "version": 5,
+  "interface": 1,
+  "build": "build_op1_tape",
+  "sources": [
+    "examples/op-1-tape/op1_tape.cpp",
+    "examples/op-1-tape/op1_tape.s",
+    "examples/op-1-tape/op1_tape_table.s",
+    "examples/op-1-tape/op1_tape_pictures.s",
+    "examples/op-1-tape/op1_tape_card.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [
+    {
+      "name": "op1_tape.svg",
+      "file": "examples/op-1-tape/op1_tape.svg.make"
+    },
+    {
+      "name": "op1_list.svg",
+      "file": "examples/op-1-tape/op1_list.svg.make"
+    }
+  ],
+  "card": {
+    "level": 1,
+    "frame": "op1_tape_frame",
+    "pick": "op1_tape_pick",
+    "pictures": true
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}
