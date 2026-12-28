@@ -35,6 +35,10 @@ struct FwText { u32 alloc; union { char in[16]; char* out; }; u32 length, room, 
 #define TAPE_NOW() FN(int (*)(), 0x8fc219a8u)()
 
 enum { OP1_TYPE = 4, LONGEST = 15876000, MOST_CLIPS = 512, MOST_CUTS = 512, HEAD = 512 };
+static const u32 TAPE_SCREEN = 0x84c9fe58u, LOOP_COLOURS = 0x84c96ae0u;
+static const u32 LOOP_ON = 0xff64a722u, LOOP_OFF = 0xff24380du;
+enum { TIME_LEFT = 120 };
+#define MATRIX(node, m) FN(void (*)(void*, const int*), 0x8c03dbbeu)((node), (m))
 static const char LOG[] = "op1f/op1_tape.cpp";
 static const char KEY[] = "op1f_op1_tape", TYPE[] = "tape_type";
 static volatile u32 now_op1;                            // the loaded tape is of our type: read by the audio thread
@@ -55,6 +59,7 @@ int op1_tape_close(void*) OP1F_NAMED("op1_tape_close");
 void op1_tape_frame(const Op1fFrame*) OP1F_NAMED("op1_tape_frame");
 const char* op1_tape_pick(const char*) OP1F_NAMED("op1_tape_pick");
 void op1_tape_sign(void*, int*) OP1F_NAMED("op1_tape_sign");
+void op1_tape_marks(void*, void*) OP1F_NAMED("op1_tape_marks");
 }
 
 // ---- the type
@@ -134,20 +139,55 @@ extern "C" const char* op1_tape_pick(const char* name) {
 
 // The tape screen's signs (play, record, loop) go to the middle of the loaded tape's own sign, moved and never scaled:
 // (the signs' node, nine numbers of 22.10 bits, the move in the seventh and eighth). On our picture they stand on the
-// OP-1's small screen, at half their size about the same middle.
-extern "C" void op1_tape_sign(void* node, int* m) {
-    if (now_op1) {
-        u32 style = W(0x84c9fe58u, 0xf0);
-        void* screen = style && W(style, 0) == 0x848da998u ? (void*)W(style, 0x160) : 0;
-        if (screen && W(screen, 4) && FIND_NODE(screen, "op1_body")) {
-            u32 middle = node == (void*)W(0x84c9ffa0u, 0) ? 0x84c9ffa4u : 0x84c9ff98u;   // fast forward has its own
-            m[6] += (int)W(middle, 0) >> 1;
-            m[7] += (int)W(middle, 4) >> 1;
-            m[0] >>= 1;
-            m[4] >>= 1;
-        }
+// OP-1's small screen, at half their size about the same middle. The loop's sign gives way to our own, smaller and green:
+// the unit has just said whether its own shows (+0x84), and says it anew at every frame.
+static void loop_sign(void* screen) {
+    u8* theirs = (u8*)W(TAPE_SCREEN, 0x84);
+    if (theirs && show(screen, "op1_loop", *(volatile u8*)(theirs + 0x5c) != 0)) *(volatile u8*)(theirs + 0x5c) = 0;
+}
+// The style's screen while it holds our picture, or 0.
+static void* our_screen() {
+    if (!now_op1) return 0;
+    u32 style = W(TAPE_SCREEN, 0xf0);
+    void* screen = style && W(style, 0) == 0x848da998u ? (void*)W(style, 0x160) : 0;
+    return screen && W(screen, 4) && FIND_NODE(screen, "op1_body") ? screen : 0;
+}
+// The time stands left of the speed's needle, which has the middle. The digits are the tape screen's own, for every type
+// of tape: put back as they were when another picture shows.
+static void place_time(bool ours) {
+    static bool moved;
+    if (!ours && !moved) return;
+    void* node = W(TAPE_SCREEN, 4) ? FIND_NODE((void*)TAPE_SCREEN, "timecode") : 0;
+    if (!node) return;
+    int m[9];
+    for (u32 i = 0; i < 9u; ++i) m[i] = ((volatile int*)((u8*)node + 4))[i];
+    if (moved != ours) {
+        m[6] += ours ? -(TIME_LEFT << 10) : TIME_LEFT << 10;
+        MATRIX(node, m);
+        moved = ours;
     }
-    FN(void (*)(void*, const int*), 0x8c03dbbeu)(node, m);
+}
+extern "C" void op1_tape_sign(void* node, int* m) {
+    void* screen = our_screen();
+    bool first = node == (void*)W(0x84c9ff94u, 0);
+    if (first) place_time(screen != 0);
+    if (screen) {
+        if (first) loop_sign(screen);
+        u32 middle = node == (void*)W(0x84c9ffa0u, 0) ? 0x84c9ffa4u : 0x84c9ff98u;       // fast forward has its own
+        m[6] += (int)W(middle, 0) >> 1;
+        m[7] += (int)W(middle, 4) >> 1;
+        m[0] >>= 1;
+        m[4] >>= 1;
+    }
+    MATRIX(node, m);
+}
+// The loop's ends and line take two of the unit's colours, for the loop on and off, at every draw: ours while they do.
+extern "C" void op1_tape_marks(void* tape, void* time) {
+    bool ours = our_screen() != 0;
+    u32 on = W(LOOP_COLOURS, 0), off = W(LOOP_COLOURS, 4);
+    if (ours) { W(LOOP_COLOURS, 0) = LOOP_ON; W(LOOP_COLOURS, 4) = LOOP_OFF; }
+    FN(void (*)(void*, void*), 0x8fc82cc0u)(tape, time);
+    if (ours) { W(LOOP_COLOURS, 0) = on; W(LOOP_COLOURS, 4) = off; }
 }
 
 // The bus on its way to the tape, 64 frames a side: mono, 16 bits.

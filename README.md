@@ -30,7 +30,8 @@ You can also copy the files into the folder of an empty tape.
 
 - Takes are mono and 16 bits, with no added colour.
 - The tape screen shows the first OP-1, with small reels on its screen. They turn red while you record, and the play, wind and loop signs stand between them.
-- Left of the time: how fast the tape runs. Right: the speed you set.
+- Above the first OP-1, from left to right: the time, how fast the tape runs, and the speed you set. The needle is blue and the speed stands above the white encoder: the colours of the knobs that move them.
+- The loop is green: its sign on the small screen while the tape is stopped, its two ends and its line on the tape.
 
 ![Recording on an OP-1 tape](docs/images/recording.png)
 
@@ -53,15 +54,15 @@ Without the pack, an OP-1 tape opens as a studio tape: nothing is lost.
 
 ## State
 
-**Version 5, 28 December 2026.** Import and the tape type were tried on a real OP-1 Field with version 1. Versions 2 to 5 change the drawings and the texts.
+**Version 8, 28 December 2026.** Import and the tape type were tried on a real OP-1 Field with version 1. Versions 2 to 8 change the drawings and the texts.
 
 Checked in the [op1emu](https://github.com/atticusmas/op1emu) emulator, with base 88 and a real tape of 105 clips:
 
-- every sample and every clip is the same after the import;
+- every sample and every clip is the same after the import (this code has not changed since version 5);
 - playing, recording and a new tape;
 - 16 and 32 bit WAV files still import as stock, and files that are not a track are refused;
 - the pack removed: the tape opens as a studio tape;
-- 13 other packs running at the same time.
+- 13 other packs running at the same time (version 5; not run again since).
 
 Not checked: tapes from other sources than the unit's own files, and moving a tape back to the first OP-1.
 
@@ -70,7 +71,7 @@ Not checked: tapes from other sources than the unit's own files, and moving a ta
 - The files are AIFF, mono, 16 bits, 44.1 kHz. The pack hands the unit a WAV head in place of the AIFF one as the file comes in, and reads the cuts from the `regn` chunk at its end.
 - In the tape's own document the type stays 0 (studio), with one more key, `op1f_op1_tape`. This is why the tape is safe without the pack.
 - The drawings are made on the unit from its own pictures. The pack holds only where the parts go.
-- [`profile.json`](examples/op-1-tape/profile.json) lists the 18 places of the firmware that change, and what each one does.
+- [`profile.json`](examples/op-1-tape/profile.json) lists the 19 places of the firmware that change, and what each one does.
 
 ## Build
 

@@ -9,7 +9,7 @@
 .global op1f_art_op_1_tape
 .type op1f_art_op_1_tape, STT_OBJECT
 op1f_art_op_1_tape:
-    .long 0x31545241, 2, 9259, 5
+    .long 0x31545241, 2, 9716, 8
     .ascii "op-1 tape"
     .fill 7, 1, 0
 .global op1f_art_op_1_tape_path
@@ -18,8 +18,8 @@ op1f_art_op_1_tape_path:
     .fill 48, 1, 0
     .ascii "op1_tape.svg"
     .fill 12, 1, 0
-    .long 0, 5600, 0x0b3423b7    /* examples/op-1-tape/op1_tape.svg.make */
+    .long 0, 6057, 0x8933e783    /* examples/op-1-tape/op1_tape.svg.make */
     .ascii "op1_list.svg"
     .fill 12, 1, 0
-    .long 5600, 3659, 0x59553a40    /* examples/op-1-tape/op1_list.svg.make */
+    .long 6057, 3659, 0x59553a40    /* examples/op-1-tape/op1_list.svg.make */
 .size op1f_art_op_1_tape, .-op1f_art_op_1_tape

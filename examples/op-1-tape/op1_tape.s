@@ -58,6 +58,16 @@ op1_tape_bar:
     JUMP (P4);
 .size op1_tape_bar, .-op1_tape_bar
 
+.global op1_tape_marks_here                     /* the tape screen's draw: its screen in R7, the time in R6 */
+.type op1_tape_marks_here, STT_FUNC
+op1_tape_marks_here:
+    R0 = R7;
+    R1 = R6;
+    P1.H = op1_tape_marks;
+    P1.L = op1_tape_marks;
+    JUMP (P1);
+.size op1_tape_marks_here, .-op1_tape_marks_here
+
 .section .rodata
 .balign 4
 op1_tape_name:

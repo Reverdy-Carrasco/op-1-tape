@@ -19,6 +19,7 @@ op1f_boot_table:
     .long 0x00000014, 0x8fc86b8e, op1_tape_bar, 0x09e6d34e, 0    /* A shorter step, so that the bar holds five types. */
     .long 0x00000012, 0x8fc8139c, op1_tape_sign, 0x102d6b34, 0    /* On our picture: at half their size. */
     .long 0x00000012, 0x8fc81466, op1_tape_sign, 0x102d6b34, 0    /* On our picture: at half its size. */
+    .long 0x00000012, 0x8fc847a6, op1_tape_marks_here, 0x9a8a5a8f, 0    /* On our picture: the same marks in green. */
     .long 0x00000010, 0x8491a280, op1_tape_find, 0x801f6550, 0    /* Takes track_1.aif to track_4.aif too. */
     .long 0x00000010, 0x8490fb34, op1_tape_open, 0xa6426394, 0    /* Clears what is kept of an import, then opens. */
     .long 0x00000010, 0x8490fb3c, op1_tape_write, 0x93105feb, 0    /* Turns an AIFF of the first OP-1 into what the unit reads. */

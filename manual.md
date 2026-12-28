@@ -26,9 +26,11 @@ Takes are mono and 16 bits, with no added colour.
 
 ![Recording: the small reels turn red](docs/images/recording.png)
 
-- Left of the time: how fast the tape runs.
-- Right of the time: the speed you set.
-- On the small screen: play, record, wind and loop.
+- Left: the time.
+- Middle, blue needle: how fast the tape runs.
+- Right, above the white encoder: the speed you set.
+- On the small screen: play, record and wind, and the loop in green.
+- On the tape: the loop's ends and line, in green.
 
 ## Good to know
 
