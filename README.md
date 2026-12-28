@@ -54,7 +54,7 @@ Without the pack, an OP-1 tape opens as a studio tape: nothing is lost.
 
 ## State
 
-**Version 8, 28 December 2026.** Import and the tape type were tried on a real OP-1 Field with version 1. Versions 2 to 8 change the drawings and the texts.
+**Version 8, 28 December 2026.** Tried on a real OP-1 Field. Versions 2 to 8 change the drawings and the texts; import and sound are those of version 1.
 
 Checked in the [op1emu](https://github.com/atticusmas/op1emu) emulator, with base 88 and a real tape of 105 clips:
 
