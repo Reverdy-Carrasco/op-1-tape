@@ -108,3 +108,7 @@ python3 -I tools/pack_build.py build3 \
 ```
 
 Built with open-field commit `da7af42` and open-xy commit `f10f6bd`. This repository holds no firmware binary.
+
+## License
+
+MIT, see [LICENSE](LICENSE). By Reverdy-Carrasco, on top of [open-field](https://github.com/LaP0573/open-field).
